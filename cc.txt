@@ -1,0 +1,804 @@
+1. CHECK LOWERCASE / UPPERCASE
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter a character: $"
+
+
+.code
+main proc
+    mov ax, @data
+    mov ds, ax
+
+
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    mov bl,al
+
+
+    ; newline
+    mov dl,13
+    mov ah,2
+    int 21h
+    mov dl,10
+    int 21h
+
+
+    cmp bl,'A'
+    jb not_upper
+    cmp bl,'Z'
+    jbe is_upper
+
+
+not_upper:
+    mov dl,'L'
+    mov ah,2
+    int 21h
+    jmp exit
+
+
+is_upper:
+    mov dl,'U'
+    mov ah,2
+    int 21h
+
+
+exit:
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+
+
+#2. CHECK VOWEL / CONSONANT
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter a letter: $"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    mov bl,al
+
+
+    ; newline
+    mov dl,13
+    mov ah,2
+    int 21h
+    mov dl,10
+    int 21h
+
+
+    cmp bl,'A'
+    je vowel
+    cmp bl,'E'
+    je vowel
+    cmp bl,'I'
+    je vowel
+    cmp bl,'O'
+    je vowel
+    cmp bl,'U'
+    je vowel
+
+
+    cmp bl,'a'
+    je vowel
+    cmp bl,'e'
+    je vowel
+    cmp bl,'i'
+    je vowel
+    cmp bl,'o'
+    je vowel
+    cmp bl,'u'
+    je vowel
+
+
+    mov dl,'C'   ; consonant
+    mov ah,2
+    int 21h
+    jmp exit
+
+
+vowel:
+    mov dl,'V'
+    mov ah,2
+    int 21h
+
+
+exit:
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+
+
+4. COUNT CAPITAL LETTERS (single character input)
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter a character: $"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    mov bl,al
+
+
+    ; newline
+    mov dl,13
+    mov ah,2
+    int 21h
+    mov dl,10
+    int 21h
+
+
+    cmp bl,'A'
+    jb not_cap
+    cmp bl,'Z'
+    ja not_cap
+
+
+    mov dl,'C' ; capital
+    mov ah,2
+    int 21h
+    jmp exit
+
+
+not_cap:
+    mov dl,'N' ; not capital
+    mov ah,2
+    int 21h
+
+
+exit:
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+
+
+EVEN / ODD (Single Digit) — Correct & Full Message
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter a digit: $"
+evenMsg db 13,10,"Number is Even$"
+oddMsg  db 13,10,"Number is Odd$"
+
+
+.code
+main proc
+    mov ax, @data
+    mov ds, ax
+
+
+    ; Print message
+    mov ah, 9
+    mov dx, offset msg
+    int 21h
+
+
+    ; Read digit
+    mov ah, 1
+    int 21h
+    sub al, 30h        ; Convert ASCII -> number
+
+
+    ; Divide by 2
+    mov ah, 0
+    mov bl, 2
+    div bl             ; AH = remainder
+
+
+    ; Check remainder
+    cmp ah, 0
+    je show_even
+
+
+show_odd:
+    mov ah, 9
+    mov dx, offset oddMsg
+    int 21h
+    jmp exit
+
+
+show_even:
+    mov ah, 9
+    mov dx, offset evenMsg
+    int 21h
+
+
+exit:
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+COMPARE TWO NUMBERS (Full Message Output)
+.model small
+.stack 100h
+
+
+.data
+msg  db "Enter first number: $"
+msg2 db 13,10,"Enter second number: $"
+
+
+msgFirst  db 13,10,"First number is big$"
+msgSecond db 13,10,"Second number is big$"
+msgEqual  db 13,10,"Both numbers are equal$"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    ; Ask first number
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    mov bl,al
+
+
+    ; Ask second number
+    mov ah,9
+    mov dx,offset msg2
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    mov bh,al
+
+
+    ; Convert ASCII to number
+    sub bl,30h
+    sub bh,30h
+
+
+    ; Compare
+    cmp bl,bh
+    ja print_first
+    jb print_second
+
+
+    ; Equal case
+    mov ah,9
+    mov dx,offset msgEqual
+    int 21h
+    jmp exit
+
+
+print_first:
+    mov ah,9
+    mov dx,offset msgFirst
+    int 21h
+    jmp exit
+
+
+print_second:
+    mov ah,9
+    mov dx,offset msgSecond
+    int 21h
+
+
+exit:
+    mov ah,4Ch
+    int 21h
+
+
+main endp
+end main
+
+
+
+
+#3rd value show
+
+
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter 6 characters: $"
+third db ?              ; will store 3rd character
+
+
+.code
+main proc
+    mov ax, @data
+    mov ds, ax
+
+
+    ; Print message
+    mov ah, 9
+    mov dx, offset msg
+    int 21h
+
+
+    mov cx, 6           ; loop 6 times
+    mov si, 0           ; counter
+
+
+read_loop:
+    mov ah, 1           ; read char
+    int 21h
+
+
+    cmp si, 2           ; is this the 3rd character?
+    jne skip_store
+    mov third, al       ; save it
+
+
+skip_store:
+    inc si
+    loop read_loop
+
+
+    ; new line
+    mov ah, 2
+    mov dl, 0Dh
+    int 21h
+    mov dl, 0Ah
+    int 21h
+
+
+    ; print the 3rd character
+    mov dl, third
+    mov ah, 2
+    int 21h
+
+
+    ; exit
+    mov ah, 4Ch
+    int 21h
+
+
+main endp
+end main
+
+
+
+
+
+
+*take 2 single-digit inputs and display their SUM on a new line (sum < 10)
+.model small
+.stack 100h
+
+
+.data
+msg1 db "Enter first digit: $"
+msg2 db 13,10,"Enter second digit: $"
+msgR db 13,10,"Result: $"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    ; Ask first digit
+    mov ah,9
+    mov dx,offset msg1
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    sub al,30h
+    mov bl,al        ; BL = first digit
+
+
+    ; Ask second digit
+    mov ah,9
+    mov dx,offset msg2
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    sub al,30h
+    mov bh,al        ; BH = second digit
+
+
+    ; Add
+    add bl,bh        ; BL = sum (0–9)
+
+
+    ; Print result text
+    mov ah,9
+    mov dx,offset msgR
+    int 21h
+
+
+    ; Convert to ASCII & print sum
+    add bl,30h
+    mov dl,bl
+    mov ah,2
+    int 21h
+
+
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+#count capital:
+.model small
+.stack 100h
+.data
+
+
+.code
+main proc
+
+
+    mov dx, 0        ; DX will store count of CAPITAL letters
+
+
+WHILE:
+    mov ah, 1        ; take input
+    int 21h          ; character in AL
+
+
+    cmp al, 13       ; ENTER pressed?
+    je END_PROGRAM   ; if yes → stop
+
+
+    cmp al, 'A'      ; check lower bound
+    jb NOT_CAPITAL
+
+
+    cmp al, 'Z'      ; check upper bound
+    ja NOT_CAPITAL
+
+
+    inc dx           ; if A–Z, increase count
+
+
+NOT_CAPITAL:
+    jmp WHILE        ; repeat
+
+
+END_PROGRAM:
+    mov ah, 4Ch
+    int 21h
+
+
+main endp
+end main
+
+
+
+
+
+
+#greater than 👍
+.model small
+.stack 100h
+.data
+.code
+
+
+main proc
+    ; AL already contains the number
+
+
+    cmp al, 10
+    jl LESS_THAN_10
+
+
+    cmp al, 50
+    jl BETWEEN_10_50
+
+
+    ; AL >= 50
+    mov dl, 'C'
+    mov ah, 2
+    int 21h
+    jmp EXIT
+
+
+LESS_THAN_10:
+    mov dl, 'A'
+    mov ah, 2
+    int 21h
+    jmp EXIT
+
+
+BETWEEN_10_50:
+    mov dl, 'B'
+    mov ah, 2
+    int 21h
+
+
+EXIT:
+    mov ah, 4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+Q1 — Input two digits and display their DIFFERENCE
+.model small
+.stack 100h
+
+
+.data
+msg1 db "Enter first digit: $"
+msg2 db 13,10,"Enter second digit: $"
+res  db 13,10,"Result: $"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    ; first digit
+    mov ah,9
+    mov dx,offset msg1
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    sub al,30h
+    mov bl,al
+
+
+    ; second digit
+    mov ah,9
+    mov dx,offset msg2
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    sub al,30h
+    mov bh,al
+
+
+    ; difference = BL - BH
+    sub bl,bh
+
+
+    ; print result text
+    mov ah,9
+    mov dx,offset res
+    int 21h
+
+
+    ; print number
+    add bl,30h
+    mov dl,bl
+    mov ah,2
+    int 21h
+
+
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+
+
+
+
+Q2 — Input 3 characters, display LAST one
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter 3 chars: $"
+outmsg db 13,10,"Last char: $"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov cx,3
+
+
+read_loop:
+    mov ah,1
+    int 21h
+    mov bl,al       ; last one will remain in BL
+    loop read_loop
+
+
+    mov ah,9
+    mov dx,offset outmsg
+    int 21h
+
+
+    mov dl,bl
+    mov ah,2
+    int 21h
+
+
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+
+Q3 — Read characters until 'x', count them
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter chars (stop with x): $"
+outmsg db 13,10,"Count: $"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov bl,0       ; counter
+
+
+start:
+    mov ah,1
+    int 21h
+
+
+    cmp al,'x'
+    je show
+
+
+    inc bl
+    jmp start
+
+
+show:
+    mov ah,9
+    mov dx,offset outmsg
+    int 21h
+
+
+    add bl,30h
+    mov dl,bl
+    mov ah,2
+    int 21h
+
+
+    mov ah,4Ch
+    int 21h
+main endp
+end main 
+
+
+Q4 — Check if number < 5
+.model small
+.stack 100h
+
+
+.data
+msg db "Enter digit: $"
+lmsg db 13,10,"LESS$"
+nmsg db 13,10,"NOT LESS$"
+
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+
+    mov ah,9
+    mov dx,offset msg
+    int 21h
+
+
+    mov ah,1
+    int 21h
+    sub al,30h
+
+
+    cmp al,5
+    jl less
+
+
+    mov ah,9
+    mov dx,offset nmsg
+    int 21h
+    jmp exit
+
+
+less:
+    mov ah,9
+    mov dx,offset lmsg
+    int 21h
+
+
+exit:
+    mov ah,4Ch
+    int 21h
+main endp
+end main
